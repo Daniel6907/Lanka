@@ -1,75 +1,34 @@
-# Nuxt Content Starter
+# Lanka
 
-Look at the [Nuxt Content documentation](https://content.nuxt.com) to learn more.
+Платформа пошуку команд для університетських проєктів (Університет Короля Данила, ІПЗ).
 
-## Setup
+Студент створює профіль зі своєю роллю і стеком, знаходить команду, якій бракує саме його ролі, і подає заявку. Або створює власну команду та вказує, кого шукає.
 
-Make sure to install dependencies:
+## Демо (v2)
+
+Клікабельний фронтенд-прототип на Nuxt 4 з мок-даними (стан зберігається в localStorage браузера):
+
+- **Головна** — ціннісна пропозиція, статистика, нові команди
+- **Команди** — пошук, фільтр за роллю, якої бракує, і за стеком
+- **Сторінка команди** — учасники, відкриті ролі, заявка на роль
+- **Створення команди** — опис, MVP, стек, ролі, дедлайн
+- **Профіль** — мої заявки зі статусами, мої команди
+
+## Цільова архітектура
+
+| Шар | Технологія |
+|---|---|
+| Frontend | Nuxt / React |
+| Backend | NestJS (REST API) |
+| База даних | PostgreSQL |
+| DevOps | Docker, CI/CD |
+
+Ролі в команді: BA, PM, Frontend, Backend, DevOps.
+
+## Запуск
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+npm run dev        # http://localhost:3000
+npm run generate   # статична збірка в .output/public
 ```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
