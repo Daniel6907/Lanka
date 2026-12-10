@@ -2,10 +2,13 @@
 export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   devtools: { enabled: false },
+  ssr: false,
   css: ['~/assets/css/main.css'],
-  nitro: {
-    prerender: {
-      routes: ['/', '/teams', '/teams/new', '/profile', '/teams/1', '/teams/2', '/teams/3', '/teams/4', '/teams/5', '/teams/6'],
+  runtimeConfig: {
+    public: {
+      // Public anon key — safe to ship to the browser (demo RLS policies apply)
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || 'https://miivpixefhpxxrnyyfff.supabase.co',
+      supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_KEY || 'sb_publishable_Tcv2mys86UkPqjwsqUonoA_nuM_1qly',
     },
   },
   app: {

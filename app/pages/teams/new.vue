@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ROLES, type Role } from '~/data/mock'
 
-const { createTeam } = useLanka()
+const { createTeam, me } = useLanka()
+const busy = ref(false)
 
 const title = ref('')
 const description = ref('')
@@ -20,7 +21,11 @@ const toggle = (r: Role) => {
 const submit = async () => {
   if (!title.value.trim() || !description.value.trim()) { error.value = 'Вкажи назву та опис проєкту.'; return }
   if (!openRoles.value.length) { error.value = 'Обери хоча б одну роль, яку шукаєш.'; return }
-  const id = createTeam({
+  if (!me.value) { await navigateTo('/join'); return }
+  busy.value = true
+  let id: number
+  try {
+  id = await createTeam({
     title: title.value.trim(),
     description: description.value.trim(),
     discipline: discipline.value.trim() || 'Власний проєкт',
@@ -28,6 +33,7 @@ const submit = async () => {
     openRoles: openRoles.value,
     deadline: deadline.value || new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10),
   })
+  } catch (e) { error.value = (e as Error).message; busy.value = false; return }
   await navigateTo(`/teams/${id}`)
 }
 </script>
@@ -37,7 +43,7 @@ const submit = async () => {
     <NuxtLink to="/teams" class="muted back">← До всіх команд</NuxtLink>
     <div class="card form">
       <h1>Створити команду</h1>
-      <p class="muted">Опиши проєкт і вкажи, кого бракує. Ти автоматично станеш першим учасником.</p>
+      <p class="muted">Опиши проєкт і вкажи, кого бракує. Ти станеш капітаном: зможеш приймати й відхиляти заявки.</p>
 
       <div class="field">
         <label for="t">Назва проєкту</label>
@@ -69,7 +75,7 @@ const submit = async () => {
       </div>
 
       <p v-if="error" class="err">{{ error }}</p>
-      <button class="btn btn-primary" @click="submit">Опублікувати команду</button>
+      <button class="btn btn-primary" :disabled="busy" @click="submit">{{ busy ? 'Публікую…' : 'Опублікувати команду' }}</button>
     </div>
   </div>
 </template>
