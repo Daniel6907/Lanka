@@ -3,6 +3,11 @@ import type { Application, Member, Profile, Role, Team } from '~/data/mock'
 
 const ME_KEY = 'lanka-me'
 
+const localDate = (iso: string) => {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 let client: SupabaseClient | null = null
 let channelStarted = false
 let reloadTimer: ReturnType<typeof setTimeout> | null = null
@@ -52,7 +57,7 @@ export function useLanka() {
       stack: r.stack ?? [],
       openRoles: r.open_roles ?? [],
       deadline: r.deadline ?? '',
-      createdAt: (r.created_at ?? '').slice(0, 10),
+      createdAt: r.created_at ? localDate(r.created_at) : '',
       ownerId: r.owner_id,
       members: (m.data ?? []).filter(x => x.team_id === r.id).map((x): Member => {
         const pr = byId.get(x.profile_id)
@@ -61,7 +66,7 @@ export function useLanka() {
     }))
     const applications: Application[] = (a.data ?? []).map(r => ({
       id: r.id, teamId: r.team_id, profileId: r.profile_id, role: r.role,
-      message: r.message ?? '', status: r.status, date: (r.created_at ?? '').slice(0, 10),
+      message: r.message ?? '', status: r.status, date: r.created_at ? localDate(r.created_at) : '',
     }))
 
     if (state.value.meId && !byId.has(state.value.meId)) {
