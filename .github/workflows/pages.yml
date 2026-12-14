@@ -1,8 +1,8 @@
-name: Deploy demo to GitHub Pages
+name: Deploy to GitHub Pages (main → /Lanka/, dev → /Lanka/dev/)
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -19,18 +19,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run generate
-        env:
-          NUXT_APP_BASE_URL: /${{ github.event.repository.name }}/
-      - run: touch .output/public/.nojekyll
+        with: { node-version: 22 }
+
+      - name: Build main (live demo)
+        working-directory: main
+        run: npm ci && npm run generate
+        env: { NUXT_APP_BASE_URL: /Lanka/ }
+
+      - name: Build dev (preview)
+        working-directory: dev
+        run: npm ci && npm run generate
+        env: { NUXT_APP_BASE_URL: /Lanka/dev/ }
+
+      - name: Combine
+        run: |
+          mkdir -p site
+          cp -r main/.output/public/. site/
+          mkdir -p site/dev
+          cp -r dev/.output/public/. site/dev/
+          # Deep links under /Lanka/dev/ hit the root 404.html: hand them to the dev app as ?r=<path>
+          sed -i 's#<head>#<head><script>(function(){var p=location.pathname,b="/Lanka/dev/";if(p.indexOf(b)===0){location.replace(b+"?r="+encodeURIComponent(p.slice(b.length)+location.search)+location.hash)}})()</script>#' site/404.html
+          touch site/.nojekyll
+
       - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .output/public
+        with: { path: site }
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

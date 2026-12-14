@@ -73,7 +73,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
         <h1 class="ttl">{{ team.title }}</h1>
         <div v-if="others.length" class="presence" :title="others.map(p => p.name).join(', ')">
           <Avatar v-for="p in others.slice(0, 5)" :key="p.id" :name="p.name" :src="p.avatar" :size="28" />
-          <span class="muted small">{{ others.length === 1 ? `${others[0].name} тут` : `ще ${others.length} тут` }}</span>
+          <span class="muted small">{{ others.length === 1 ? `${others[0]?.name} тут` : `ще ${others.length} тут` }}</span>
         </div>
       </div>
 
