@@ -23,6 +23,7 @@ const teams = computed(() => {
       <p v-if="p.bio">{{ p.bio }}</p>
       <div class="chips"><span v-for="s in p.skills" :key="s" class="chip">{{ s }}</span></div>
       <p v-if="p.telegram" class="tg">Telegram: <a :href="`https://t.me/${p.telegram}`" target="_blank" rel="noopener">@{{ p.telegram }}</a></p>
+      <InviteForm :profile-id="p.id" />
       <h2>Команди</h2>
       <p v-if="!teams.length" class="muted">Поки ні в одній команді.</p>
       <div class="grid-3"><TeamCard v-for="t in teams" :key="t.id" :team="t" /></div>

@@ -128,7 +128,11 @@ export function humanError(e: unknown): string {
     [/code not found/i, 'Такого коду немає. Перевір його у викладача.'],
     [/teachers only/i, 'Це може лише викладач.'],
     [/not allowed|row-level security|only the captain/i, 'Недостатньо прав для цієї дії.'],
+    [/invites_one_pending/i, 'Запрошення цій людині вже надіслано.'],
     [/duplicate key|applications_one_active/i, 'Ти вже подав заявку на цю роль.'],
+    [/already a member/i, 'Ця людина вже в команді.'],
+    [/invitee is not in this assignment/i, 'Ця людина не приєдналась до завдання.'],
+    [/recruiting is closed/i, 'Набір у команду закрито.'],
     [/check constraint/i, 'Перевір поля: щось задовге або порожнє.'],
     [/Failed to fetch|NetworkError/i, 'Немає зв’язку з сервером. Перевір інтернет.'],
   ]

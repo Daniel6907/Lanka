@@ -58,6 +58,8 @@ const deleteTeam = () => {
   act(async () => { await lanka.deleteTeam(teamId); await navigateTo('/teams') })
 }
 const statusLabel = { pending: 'Заявка на розгляді', accepted: 'Прийнято ✓', rejected: 'Відхилено', withdrawn: 'Відкликано' } as const
+const inv = useInvites()
+const sentInvites = computed(() => inv.list.value.filter(i => i.team_id === teamId && i.status === 'pending'))
 const others = computed(() => room.people.value.filter(p => p.id !== me.value?.id))
 </script>
 
@@ -107,6 +109,14 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
             </div>
           </div>
 
+          <div v-if="canManage && sentInvites.length" class="card">
+            <h2>Надіслані запрошення ({{ sentInvites.length }})</h2>
+            <div v-for="i in sentInvites" :key="i.id" class="app">
+              <div><NuxtLink :to="`/u/${i.profile_id}`"><b>{{ profileOf(i.profile_id)?.name }}</b></NuxtLink> → <span class="chip chip-role">{{ i.role }}</span></div>
+              <button class="linkish" @click="inv.cancel(i.id)">Скасувати</button>
+            </div>
+          </div>
+
           <div class="card">
             <h2>Учасники ({{ members.length }}<span v-if="team.max_size">/{{ team.max_size }}</span>)</h2>
             <ul class="members">
@@ -125,6 +135,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
               </li>
             </ul>
             <p v-if="!members.length" class="muted">Поки нікого. Займи роль першим — станеш капітаном.</p>
+            <p v-if="canManage && team.open_roles.length" class="muted small">Щоб запросити людину, відкрий її профіль на сторінці <NuxtLink to="/people">Люди</NuxtLink>.</p>
           </div>
         </div>
 

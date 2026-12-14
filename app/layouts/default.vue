@@ -34,7 +34,10 @@ const incoming = computed(() => {
         </nav>
         <NuxtLink v-else-if="!me" to="/login" class="btn btn-primary sm">Увійти</NuxtLink>
         <NuxtLink v-else to="/onboarding" class="btn btn-primary sm">Завершити профіль</NuxtLink>
-        <button v-if="me && me.onboarded" class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
+        <div v-if="me && me.onboarded" class="right">
+          <NotificationBell />
+          <button class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
+        </div>
       </div>
     </header>
 
@@ -68,6 +71,7 @@ main { flex: 1; }
 .sm { padding: 6px 14px; font-size: 14px; }
 .linkish { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; padding: 0; }
 .badge { background: var(--red); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; }
+.right { display: flex; align-items: center; gap: 8px; order: 3; }
 .burger { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; font-size: 18px; padding: 4px 10px; cursor: pointer; }
 .loading { padding: 60px 20px; color: var(--muted); }
 .err { margin-top: 16px; color: var(--red); }

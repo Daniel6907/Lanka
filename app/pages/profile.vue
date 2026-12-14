@@ -14,6 +14,8 @@ const doDelete = async () => {
   try { await deleteAccount(); await navigateTo('/') } catch (e) { delError.value = (e as Error).message } finally { delBusy.value = false }
 }
 const err = ref('')
+const inv = useInvites()
+const myInvites = computed(() => inv.list.value.filter(i => i.profile_id === me.value?.id && i.status === 'pending'))
 const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) { err.value = (e as Error).message } }
 </script>
 
@@ -32,6 +34,21 @@ const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) 
       </div>
 
       <div class="side">
+        <div v-if="myInvites.length" class="card owner">
+          <h2>Запрошення ({{ myInvites.length }})</h2>
+          <div v-for="i in myInvites" :key="i.id" class="row">
+            <div>
+              <NuxtLink :to="`/teams/${i.team_id}`"><b>{{ getTeam(i.team_id)?.title ?? 'Команда' }}</b></NuxtLink>
+              <div class="muted small">Роль: {{ i.role }}<span v-if="i.invited_by"> · від {{ useLanka().profileOf(i.invited_by)?.name }}</span></div>
+            </div>
+            <div class="acts">
+              <button class="btn btn-primary sm" @click="inv.respond(i.id, true)">Прийняти</button>
+              <button class="linkish" @click="inv.respond(i.id, false)">Відхилити</button>
+            </div>
+          </div>
+          <p v-if="inv.error.value" class="err">{{ inv.error.value }}</p>
+        </div>
+
         <div class="card">
           <h2>Мої заявки</h2>
           <p v-if="!myApps.length" class="muted">Заявок ще немає.</p>
@@ -81,6 +98,8 @@ const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) 
 .pending { background: #fef3c7; color: var(--warn); }
 .accepted { background: #dcfce7; color: var(--ok); }
 .rejected, .withdrawn { background: #f3f4f6; color: var(--muted); }
+.owner { border-color: #f0b4b7; background: #fffafa; }
+.sm { padding: 6px 12px; font-size: 14px; }
 .danger summary { cursor: pointer; font-weight: 600; color: var(--red); }
 .danger input { margin: 6px 0 10px; }
 .err { color: var(--red); font-weight: 600; }
