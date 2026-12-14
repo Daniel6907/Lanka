@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import type { Team } from '~/data/mock'
-defineProps<{ team: Team }>()
+import type { Team } from '~/utils/types'
+const props = defineProps<{ team: Team }>()
+const { membersOf } = useLanka()
+const count = computed(() => membersOf(props.team.id).length)
 </script>
 
 <template>
   <NuxtLink :to="`/teams/${team.id}`" class="card team">
-    <div class="muted small">{{ team.discipline }}</div>
+    <div class="muted small">{{ team.discipline || 'Власний проєкт' }}<span v-if="team.assignment_id"> · завдання викладача</span></div>
     <h3>{{ team.title }}</h3>
-    <p class="desc muted">{{ team.description }}</p>
-    <div class="chips">
-      <span v-for="s in team.stack" :key="s" class="chip">{{ s }}</span>
-    </div>
+    <p v-if="team.description" class="desc muted">{{ team.description }}</p>
+    <div class="chips"><span v-for="s in team.stack" :key="s" class="chip">{{ s }}</span></div>
     <div class="foot">
       <div>
-        <div class="small muted">Шукають:</div>
-        <div class="chips">
-          <span v-for="r in team.openRoles" :key="r" class="chip chip-role">{{ r }}</span>
-          <span v-if="!team.openRoles.length" class="chip">Команда зібрана</span>
+        <div class="small muted">{{ team.status === 'closed' ? 'Набір закрито' : 'Шукають:' }}</div>
+        <div v-if="team.status !== 'closed'" class="chips">
+          <span v-for="r in team.open_roles" :key="r" class="chip chip-role">{{ r }}</span>
+          <span v-if="!team.open_roles.length" class="chip">Команда зібрана</span>
         </div>
       </div>
-      <div class="small muted members">👥 {{ team.members.length }}</div>
+      <div class="small muted members">👥 {{ count }}<span v-if="team.max_size">/{{ team.max_size }}</span></div>
     </div>
   </NuxtLink>
 </template>

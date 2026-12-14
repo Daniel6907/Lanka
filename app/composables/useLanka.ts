@@ -1,158 +1,91 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Application, Member, Profile, Role, Team } from '~/data/mock'
+import type { Application, Member, Profile, Role, Team } from '~/utils/types'
 
-const ME_KEY = 'lanka-me'
-
-const localDate = (iso: string) => {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-let client: SupabaseClient | null = null
-let channelStarted = false
-let reloadTimer: ReturnType<typeof setTimeout> | null = null
-
-function sb() {
-  if (!client) {
-    const cfg = useRuntimeConfig().public
-    client = createClient(cfg.supabaseUrl as string, cfg.supabaseKey as string)
-  }
-  return client
-}
-
+/** Shared, realtime-synced view of everything the signed-in user may see (RLS decides what). */
 interface LankaState {
   ready: boolean
   error: string
   profiles: Profile[]
   teams: Team[]
+  members: Member[]
   applications: Application[]
-  meId: string | null
 }
+
+let channelStarted = false
+let timer: ReturnType<typeof setTimeout> | null = null
 
 export function useLanka() {
   const state = useState<LankaState>('lanka', () => ({
-    ready: false, error: '', profiles: [], teams: [], applications: [], meId: null,
+    ready: false, error: '', profiles: [], teams: [], members: [], applications: [],
   }))
+  const sb = useSupabase()
+  const { state: auth } = useAuth()
 
   const load = async () => {
-    const db = sb()
     const [p, t, m, a] = await Promise.all([
-      db.from('profiles').select('*'),
-      db.from('teams').select('*').order('created_at', { ascending: false }),
-      db.from('members').select('*').order('joined_at'),
-      db.from('applications').select('*').order('created_at', { ascending: false }),
+      sb.from('profiles').select('*').order('name'),
+      sb.from('teams').select('*').order('created_at', { ascending: false }),
+      sb.from('members').select('*').order('joined_at'),
+      sb.from('applications').select('*').order('created_at', { ascending: false }),
     ])
     const err = p.error || t.error || m.error || a.error
-    if (err) { state.value.error = err.message; state.value.ready = true; return }
-
-    const profiles: Profile[] = (p.data ?? []).map(r => ({
-      id: r.id, name: r.name, role: r.role, course: r.course, skills: r.skills ?? [], bio: r.bio ?? '',
-    }))
-    const byId = new Map(profiles.map(x => [x.id, x]))
-    const teams: Team[] = (t.data ?? []).map(r => ({
-      id: r.id,
-      title: r.title,
-      description: r.description,
-      discipline: r.discipline,
-      stack: r.stack ?? [],
-      openRoles: r.open_roles ?? [],
-      deadline: r.deadline ?? '',
-      createdAt: r.created_at ? localDate(r.created_at) : '',
-      ownerId: r.owner_id,
-      members: (m.data ?? []).filter(x => x.team_id === r.id).map((x): Member => {
-        const pr = byId.get(x.profile_id)
-        return { profileId: x.profile_id, name: pr?.name ?? '—', role: x.role, course: pr?.course ?? 0 }
-      }),
-    }))
-    const applications: Application[] = (a.data ?? []).map(r => ({
-      id: r.id, teamId: r.team_id, profileId: r.profile_id, role: r.role,
-      message: r.message ?? '', status: r.status, date: r.created_at ? localDate(r.created_at) : '',
-    }))
-
-    if (state.value.meId && !byId.has(state.value.meId)) {
-      state.value.meId = null
-      try { localStorage.removeItem(ME_KEY) } catch { /* ignore */ }
-    }
-    Object.assign(state.value, { profiles, teams, applications, error: '', ready: true })
+    if (err) { state.value.error = humanError(err); state.value.ready = true; return }
+    Object.assign(state.value, {
+      profiles: p.data ?? [], teams: t.data ?? [], members: m.data ?? [], applications: a.data ?? [],
+      error: '', ready: true,
+    })
   }
+  const reload = () => { if (timer) clearTimeout(timer); timer = setTimeout(load, 200) }
 
-  const scheduleReload = () => {
-    if (reloadTimer) clearTimeout(reloadTimer)
-    reloadTimer = setTimeout(load, 150)
-  }
-
-  if (import.meta.client && !channelStarted) {
+  const start = () => {
+    if (!import.meta.client || channelStarted) return
     channelStarted = true
-    try { state.value.meId = localStorage.getItem(ME_KEY) } catch { /* ignore */ }
     load()
-    const ch = sb().channel('lanka-live')
+    const ch = sb.channel('lanka-global')
     for (const table of ['profiles', 'teams', 'members', 'applications']) {
-      ch.on('postgres_changes', { event: '*', schema: 'public', table }, scheduleReload)
+      ch.on('postgres_changes', { event: '*', schema: 'public', table }, reload)
     }
     ch.subscribe()
   }
 
-  const me = computed(() => state.value.profiles.find(p => p.id === state.value.meId) ?? null)
-  const profileOf = (id: string) => state.value.profiles.find(p => p.id === id)
+  const meId = computed(() => auth.value.me?.id ?? null)
+  const profileOf = (id?: string | null) => state.value.profiles.find(p => p.id === id)
   const getTeam = (id: number) => state.value.teams.find(t => t.id === id)
-  const isMember = (team: Team) => !!state.value.meId && team.members.some(m => m.profileId === state.value.meId)
-  const isOwner = (team: Team) => !!state.value.meId && team.ownerId === state.value.meId
+  const membersOf = (teamId: number) => state.value.members.filter(m => m.team_id === teamId)
+  const isMember = (teamId: number) => state.value.members.some(m => m.team_id === teamId && m.profile_id === meId.value)
+  const isCaptain = (team: Team) => !!meId.value && team.owner_id === meId.value
   const myApplication = (teamId: number, role: Role) =>
-    state.value.applications.find(a => a.teamId === teamId && a.role === role && a.profileId === state.value.meId)
-  const incomingFor = (teamId: number) =>
-    state.value.applications.filter(a => a.teamId === teamId && a.status === 'pending')
+    state.value.applications.find(a => a.team_id === teamId && a.role === role && a.profile_id === meId.value && ['pending', 'accepted'].includes(a.status))
+  const pendingFor = (teamId: number) => state.value.applications.filter(a => a.team_id === teamId && a.status === 'pending')
+  const myTeams = computed(() => state.value.teams.filter(t => isMember(t.id)))
 
-  const fail = (e: { message: string } | null) => { if (e) throw new Error(e.message) }
-
-  const register = async (data: Omit<Profile, 'id'>) => {
-    const { data: row, error } = await sb().from('profiles').insert(data).select().single()
-    fail(error)
-    state.value.meId = row.id
-    try { localStorage.setItem(ME_KEY, row.id) } catch { /* ignore */ }
+  const run = async (p: PromiseLike<{ error: unknown }>) => {
+    const { error } = await p
+    if (error) throw new Error(humanError(error))
     await load()
   }
 
-  const loginAs = (id: string) => {
-    state.value.meId = id
-    try { localStorage.setItem(ME_KEY, id) } catch { /* ignore */ }
-  }
-
-  const logout = () => {
-    state.value.meId = null
-    try { localStorage.removeItem(ME_KEY) } catch { /* ignore */ }
-  }
-
-  const apply = async (teamId: number, role: Role, message: string) => {
-    if (!state.value.meId || myApplication(teamId, role)) return
-    const { error } = await sb().from('applications').insert({
-      team_id: teamId, profile_id: state.value.meId, role, message,
+  const createTeam = async (d: { title: string, description: string, discipline: string, stack: string[], openRoles: Role[], deadline: string | null, myRole: Role }) => {
+    const { data, error } = await sb.rpc('create_team', {
+      p_title: d.title, p_description: d.description, p_discipline: d.discipline, p_stack: d.stack,
+      p_open_roles: d.openRoles, p_deadline: d.deadline, p_my_role: d.myRole,
     })
-    fail(error)
+    if (error) throw new Error(humanError(error))
     await load()
-  }
-
-  const decide = async (appId: number, accept: boolean) => {
-    const { error } = await sb().rpc('decide_application', { app_id: appId, accept })
-    fail(error)
-    await load()
-  }
-
-  const createTeam = async (data: { title: string, description: string, discipline: string, stack: string[], openRoles: Role[], deadline: string }) => {
-    const m = me.value
-    if (!m) throw new Error('Спершу увійди')
-    const { data: row, error } = await sb().from('teams').insert({
-      title: data.title, description: data.description, discipline: data.discipline,
-      stack: data.stack, open_roles: data.openRoles, deadline: data.deadline, owner_id: m.id,
-    }).select().single()
-    fail(error)
-    const r2 = await sb().from('members').insert({ team_id: row.id, profile_id: m.id, role: m.role })
-    fail(r2.error)
-    await load()
-    return row.id as number
+    return data as number
   }
 
   return {
-    state, me, profileOf, getTeam, isMember, isOwner, myApplication, incomingFor,
-    register, loginAs, logout, apply, decide, createTeam, reload: load,
+    state, start, reload: load, meId, profileOf, getTeam, membersOf, isMember, isCaptain, myApplication, pendingFor, myTeams,
+    createTeam,
+    updateTeam: (id: number, patch: Partial<Team>) => run(sb.from('teams').update(patch).eq('id', id)),
+    deleteTeam: (id: number) => run(sb.from('teams').delete().eq('id', id)),
+    apply: (teamId: number, role: Role, message: string) =>
+      run(sb.from('applications').insert({ team_id: teamId, profile_id: meId.value, role, message })),
+    decide: (appId: number, accept: boolean) => run(sb.rpc('decide_application', { app_id: appId, accept })),
+    withdraw: (appId: number) => run(sb.rpc('withdraw_application', { app_id: appId })),
+    leave: (teamId: number) => run(sb.rpc('leave_team', { t: teamId })),
+    removeMember: (teamId: number, p: string) => run(sb.rpc('remove_member', { t: teamId, p })),
+    transferCaptain: (teamId: number, p: string) => run(sb.rpc('transfer_captain', { t: teamId, p })),
+    joinTeamRole: (teamId: number, r: Role) => run(sb.rpc('join_team_role', { t: teamId, r })),
   }
 }

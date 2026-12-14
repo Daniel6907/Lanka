@@ -1,12 +1,16 @@
 <script setup lang="ts">
-const { state, me, logout } = useLanka()
+const { state: auth, signOut, isTeacher, isAdmin } = useAuth()
+const { state } = useLanka()
+const me = computed(() => auth.value.me)
+const menu = ref(false)
 const route = useRoute()
+watch(() => route.fullPath, () => { menu.value = false })
 
 const incoming = computed(() => {
-  const id = state.value.meId
+  const id = me.value?.id
   if (!id) return 0
-  const mine = new Set(state.value.teams.filter(t => t.ownerId === id).map(t => t.id))
-  return state.value.applications.filter(a => mine.has(a.teamId) && a.status === 'pending').length
+  const mine = new Set(state.value.teams.filter(t => t.owner_id === id).map(t => t.id))
+  return state.value.applications.filter(a => mine.has(a.team_id) && a.status === 'pending').length
 })
 </script>
 
@@ -14,39 +18,35 @@ const incoming = computed(() => {
   <div class="shell">
     <header class="top">
       <div class="container bar">
-        <NuxtLink to="/" class="logo">
-          <span class="mark">L</span> Lanka <span class="live">● live</span>
-        </NuxtLink>
-        <nav class="nav">
+        <NuxtLink to="/" class="logo"><span class="mark">L</span> Lanka</NuxtLink>
+        <nav v-if="me && me.onboarded" class="nav" :class="{ open: menu }">
           <NuxtLink to="/teams">Команди</NuxtLink>
-          <NuxtLink to="/teams/new" class="hide-sm">Створити</NuxtLink>
-          <template v-if="me">
-            <NuxtLink to="/profile" class="profile-link">
-              {{ me.name }}
-              <span v-if="incoming" class="badge" title="Нові заявки до твоїх команд">{{ incoming }}</span>
-            </NuxtLink>
-            <button class="linkish hide-sm" @click="logout">Вийти</button>
-          </template>
-          <NuxtLink v-else to="/join" class="btn btn-primary sm">Увійти</NuxtLink>
+          <NuxtLink to="/people">Люди</NuxtLink>
+          <NuxtLink to="/assignments">Завдання</NuxtLink>
+          <NuxtLink v-if="isTeacher" to="/teacher">Викладачу</NuxtLink>
+          <NuxtLink v-if="isAdmin" to="/admin">Адмін</NuxtLink>
+          <NuxtLink to="/profile" class="me">
+            <img v-if="me.avatar_url" :src="me.avatar_url" alt="" class="ava" referrerpolicy="no-referrer">
+            {{ me.name }}
+            <span v-if="incoming" class="badge" title="Нові заявки до твоїх команд">{{ incoming }}</span>
+          </NuxtLink>
+          <button class="linkish" @click="signOut">Вийти</button>
         </nav>
+        <NuxtLink v-else-if="!me" to="/login" class="btn btn-primary sm">Увійти</NuxtLink>
+        <button v-if="me && me.onboarded" class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
       </div>
     </header>
 
-    <div v-if="state.ready && !me && route.path !== '/join'" class="hint">
-      <div class="container">
-        Щоб подавати заявки і створювати команди, <NuxtLink to="/join">увійди або створи профіль</NuxtLink> — це 10 секунд.
-      </div>
-    </div>
-
     <main>
-      <div v-if="state.error" class="container"><div class="card err">Не вдалося підключитися до бази: {{ state.error }}</div></div>
-      <div v-else-if="!state.ready" class="container loading">Завантаження…</div>
+      <div v-if="auth.error" class="container"><div class="card err" role="alert">{{ auth.error }}</div></div>
+      <div v-if="!auth.ready" class="container loading">Завантаження…</div>
       <slot v-else />
     </main>
 
     <footer class="foot">
-      <div class="container">
-        Lanka · live-демо (Nuxt + Supabase/PostgreSQL, realtime) · Університет Короля Данила, ІПЗ
+      <div class="container row">
+        <span>Lanka · пошук команд для проєктів · Університет Короля Данила</span>
+        <NuxtLink to="/privacy">Конфіденційність</NuxtLink>
       </div>
     </footer>
   </div>
@@ -55,20 +55,26 @@ const incoming = computed(() => {
 <style scoped>
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
-.top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; text-decoration: none; }
 .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 16px; }
-.live { font-size: 12px; color: var(--ok); font-weight: 600; }
 .nav { display: flex; gap: 18px; align-items: center; }
 .nav a { text-decoration: none; color: var(--muted); font-weight: 600; }
 .nav a.router-link-active { color: var(--red); }
-.nav a.btn { color: #fff; }
+.me { display: flex; align-items: center; gap: 6px; }
+.ava { width: 24px; height: 24px; border-radius: 50%; }
 .sm { padding: 6px 14px; font-size: 14px; }
 .linkish { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; padding: 0; }
-.badge { background: var(--red); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
-.hint { background: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 10px 0; font-size: 14px; }
+.badge { background: var(--red); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; }
+.burger { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; font-size: 18px; padding: 4px 10px; cursor: pointer; }
 .loading { padding: 60px 20px; color: var(--muted); }
-.err { margin-top: 24px; color: var(--red); }
+.err { margin-top: 16px; color: var(--red); }
 .foot { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 14px; margin-top: 48px; }
+.row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .burger { display: block; }
+  .nav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; padding: 12px 20px; gap: 12px; }
+  .nav.open { display: flex; }
+}
 </style>

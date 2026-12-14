@@ -69,3 +69,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
 @media (max-width: 640px) {
   .hide-sm { display: none; }
 }
+
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:disabled { background: #d1d5db; }
+code { background: #f3f4f6; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }

@@ -6,9 +6,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
     public: {
-      // Public anon key — safe to ship to the browser (demo RLS policies apply)
-      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || 'https://miivpixefhpxxrnyyfff.supabase.co',
-      supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_KEY || 'sb_publishable_Tcv2mys86UkPqjwsqUonoA_nuM_1qly',
+      // Publishable key — safe in the browser; access is enforced by RLS. dev branch → lanka-dev project.
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || 'https://gtpklsontczmwxedewke.supabase.co',
+      supabaseKey: process.env.NUXT_PUBLIC_SUPABASE_KEY || 'sb_publishable_RbfIfrRGqdaDn5XT3lHZ0A_aQlYCMCJ',
     },
   },
   app: {
@@ -18,6 +18,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'uk' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#b3262e' },
         { name: 'description', content: 'Lanka — платформа пошуку команд для університетських проєктів' },
       ],
     },

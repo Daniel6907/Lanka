@@ -1,39 +1,41 @@
 <script setup lang="ts">
-import { ROLES, type Role } from '~/data/mock'
+import type { Role } from '~/utils/types'
 
 const { state } = useLanka()
 const route = useRoute()
-
 const q = ref('')
 const role = ref<Role | ''>((route.query.role as Role) || '')
 const stack = ref('')
+const sort = ref<'new' | 'deadline'>('new')
+const openOnly = ref(true)
+const PAGE = 12
+const shown = ref(PAGE)
 
 const allStack = computed(() => [...new Set(state.value.teams.flatMap(t => t.stack))].sort())
-
 const filtered = computed(() => {
   const s = q.value.trim().toLowerCase()
-  return state.value.teams.filter(t =>
+  const list = state.value.teams.filter(t =>
     (!s || t.title.toLowerCase().includes(s) || t.description.toLowerCase().includes(s) || t.discipline.toLowerCase().includes(s))
-    && (!role.value || t.openRoles.includes(role.value))
-    && (!stack.value || t.stack.includes(stack.value)),
-  )
+    && (!role.value || t.open_roles.includes(role.value))
+    && (!stack.value || t.stack.includes(stack.value))
+    && (!openOnly.value || (t.status === 'recruiting' && t.open_roles.length > 0)))
+  return sort.value === 'deadline'
+    ? [...list].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'))
+    : list
 })
-
-const resetFilters = () => { q.value = ''; role.value = ''; stack.value = '' }
+watch([q, role, stack, sort, openOnly], () => { shown.value = PAGE })
+const reset = () => { q.value = ''; role.value = ''; stack.value = ''; openOnly.value = true }
 </script>
 
 <template>
   <div class="container page">
     <div class="head">
-      <div>
-        <h1>Команди</h1>
-        <p class="muted">Знайди команду, якій бракує саме тебе</p>
-      </div>
+      <div><h1>Команди</h1><p class="muted">Знайди команду, якій бракує саме тебе</p></div>
       <NuxtLink to="/teams/new" class="btn btn-primary">+ Створити команду</NuxtLink>
     </div>
 
     <div class="card filters">
-      <input v-model="q" placeholder="Пошук за назвою, описом або дисципліною…">
+      <input v-model="q" placeholder="Пошук за назвою, описом або дисципліною…" aria-label="Пошук команд">
       <div>
         <div class="label">Кого шукають</div>
         <div class="chips">
@@ -42,24 +44,28 @@ const resetFilters = () => { q.value = ''; role.value = ''; stack.value = '' }
         </div>
       </div>
       <div class="row">
-        <select v-model="stack">
-          <option value="">Будь-який стек</option>
-          <option v-for="s in allStack" :key="s" :value="s">{{ s }}</option>
-        </select>
-        <button class="btn btn-ghost" @click="resetFilters">Скинути</button>
+        <select v-model="stack" aria-label="Стек"><option value="">Будь-який стек</option><option v-for="s in allStack" :key="s" :value="s">{{ s }}</option></select>
+        <select v-model="sort" aria-label="Сортування"><option value="new">Спершу нові</option><option value="deadline">За дедлайном</option></select>
+        <label class="check"><input v-model="openOnly" type="checkbox"> Лише з відкритими ролями</label>
+        <button class="btn btn-ghost" @click="reset">Скинути</button>
       </div>
     </div>
 
-    <p class="muted count">Знайдено: {{ filtered.length }}</p>
-
-    <div v-if="filtered.length" class="grid-3">
-      <TeamCard v-for="t in filtered" :key="t.id" :team="t" />
+    <div v-if="!state.ready" class="grid-3 mt">
+      <div v-for="i in 6" :key="i" class="card skeleton" />
     </div>
-    <div v-else class="card empty">
-      <h3>Нічого не знайшлося</h3>
-      <p class="muted">Спробуй змінити фільтри або створи власну команду.</p>
-      <NuxtLink to="/teams/new" class="btn btn-primary">Створити команду</NuxtLink>
-    </div>
+    <template v-else>
+      <p class="muted count">Знайдено: {{ filtered.length }}</p>
+      <div v-if="filtered.length" class="grid-3">
+        <TeamCard v-for="t in filtered.slice(0, shown)" :key="t.id" :team="t" />
+      </div>
+      <div v-else class="card empty">
+        <h3>Нічого не знайшлося</h3>
+        <p class="muted">Зміни фільтри або створи власну команду.</p>
+        <NuxtLink to="/teams/new" class="btn btn-primary">Створити команду</NuxtLink>
+      </div>
+      <div v-if="filtered.length > shown" class="more"><button class="btn btn-ghost" @click="shown += PAGE">Показати ще</button></div>
+    </template>
   </div>
 </template>
 
@@ -69,8 +75,14 @@ const resetFilters = () => { q.value = ''; role.value = ''; stack.value = '' }
 .filters { display: flex; flex-direction: column; gap: 14px; }
 .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .pick { border: none; cursor: pointer; font: inherit; font-size: 13px; }
-.row { display: flex; gap: 10px; }
-.row select { max-width: 260px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row select { max-width: 220px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 0; }
+.check input { width: auto; }
 .count { margin: 16px 0 10px; font-size: 14px; }
 .empty { text-align: center; padding: 40px; }
+.more { text-align: center; margin-top: 20px; }
+.mt { margin-top: 20px; }
+.skeleton { height: 200px; background: linear-gradient(90deg, #f3f4f6, #fafafa, #f3f4f6); background-size: 200% 100%; animation: sh 1.2s infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
 </style>
