@@ -72,6 +72,10 @@ select pg_temp.expect((select count(*) from invites where status = 'pending') = 
 select pg_temp.expect((select count(*) from notifications where kind = 'invite_new') = 1, 'invitee notified');
 select respond_invite((select id from invites limit 1), true);
 select pg_temp.expect(is_member(1), 'invite accepted -> member');
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+select pg_temp.expect((select count(*) from notifications where kind = 'invite_accepted') = 1, 'inviter notified about acceptance');
+select pg_temp.expect((select count(*) from notifications where kind = 'member_joined') = 0, 'no duplicate join notice after invite');
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
 select pg_temp.expect((select open_roles from teams where id = 1) = '{}', 'invited role closed');
 select mark_notifications_read();
 select pg_temp.expect((select count(*) from notifications where read_at is null) = 0, 'notifications marked read');
