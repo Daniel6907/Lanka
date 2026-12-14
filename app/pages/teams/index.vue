@@ -11,10 +11,10 @@ const openOnly = ref(true)
 const PAGE = 12
 const shown = ref(PAGE)
 
-const allStack = computed(() => [...new Set(state.value.teams.flatMap(t => t.stack))].sort())
+const allStack = computed(() => [...new Set(state.value.teams.filter(t => t.assignment_id === null).flatMap(t => t.stack))].sort())
 const filtered = computed(() => {
   const s = q.value.trim().toLowerCase()
-  const list = state.value.teams.filter(t =>
+  const list = state.value.teams.filter(t => t.assignment_id === null &&
     (!s || t.title.toLowerCase().includes(s) || t.description.toLowerCase().includes(s) || t.discipline.toLowerCase().includes(s))
     && (!role.value || t.open_roles.includes(role.value))
     && (!stack.value || t.stack.includes(stack.value))

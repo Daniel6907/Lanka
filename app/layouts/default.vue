@@ -33,6 +33,7 @@ const incoming = computed(() => {
           <button class="linkish" @click="signOut">Вийти</button>
         </nav>
         <NuxtLink v-else-if="!me" to="/login" class="btn btn-primary sm">Увійти</NuxtLink>
+        <NuxtLink v-else to="/onboarding" class="btn btn-primary sm">Завершити профіль</NuxtLink>
         <button v-if="me && me.onboarded" class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
       </div>
     </header>
