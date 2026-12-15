@@ -1,0 +1,16 @@
+{
+  "name": "Lanka — команди для проєктів УКД",
+  "short_name": "Lanka",
+  "description": "Пошук команд, задачі, чат і дзвінки для студентських проєктів Університету Короля Данила",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f6",
+  "theme_color": "#b3262e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

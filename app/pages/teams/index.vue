@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import type { Role } from '~/utils/types'
 
-const { state } = useLanka()
+const { state, myTeams } = useLanka()
+const { state: auth } = useAuth()
+const recs = computed(() => {
+  const me = auth.value.me
+  if (!me || me.app_role !== 'student') return []
+  const exclude = new Set([...myTeams.value.map(t => t.id),
+    ...state.value.applications.filter(a => a.profile_id === me.id && a.status === 'pending').map(a => a.team_id)])
+  return recommendTeams(me, state.value.teams, exclude)
+})
 const route = useRoute()
 const q = ref('')
 const role = ref<Role | ''>((route.query.role as Role) || '')
@@ -33,6 +41,16 @@ const reset = () => { q.value = ''; role.value = ''; stack.value = ''; openOnly.
       <div><h1>Команди</h1><p class="muted">Знайди команду, якій бракує саме тебе</p></div>
       <NuxtLink to="/teams/new" class="btn btn-primary">+ Створити команду</NuxtLink>
     </div>
+
+    <section v-if="recs.length" class="recs" aria-labelledby="recs-h">
+      <h2 id="recs-h">Тобі підійдуть</h2>
+      <div class="grid-3">
+        <div v-for="r in recs" :key="r.team.id" class="rec">
+          <TeamCard :team="r.team" />
+          <div class="why">✦ {{ r.reasons.join(' · ') }}</div>
+        </div>
+      </div>
+    </section>
 
     <div class="card filters">
       <input v-model="q" placeholder="Пошук за назвою, описом або дисципліною…" aria-label="Пошук команд">
@@ -72,6 +90,10 @@ const reset = () => { q.value = ''; role.value = ''; stack.value = ''; openOnly.
 <style scoped>
 .page { padding-top: 32px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.recs { margin-bottom: 24px; }
+.recs h2 { font-size: 18px; margin-bottom: 10px; }
+.rec { display: flex; flex-direction: column; gap: 6px; }
+.why { font-size: 13px; color: var(--ok); font-weight: 600; padding: 0 4px; }
 .filters { display: flex; flex-direction: column; gap: 14px; }
 .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .pick { border: none; cursor: pointer; font: inherit; font-size: 13px; }

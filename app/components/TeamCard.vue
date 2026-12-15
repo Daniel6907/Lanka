@@ -13,8 +13,8 @@ const count = computed(() => membersOf(props.team.id).length)
     <div class="chips"><span v-for="s in team.stack" :key="s" class="chip">{{ s }}</span></div>
     <div class="foot">
       <div>
-        <div class="small muted">{{ team.status === 'closed' ? 'Набір закрито' : 'Шукають:' }}</div>
-        <div v-if="team.status !== 'closed'" class="chips">
+        <div class="small muted">{{ team.status === 'done' ? '✓ Завершено' : team.status === 'closed' ? 'Набір закрито' : 'Шукають:' }}</div>
+        <div v-if="team.status === 'recruiting'" class="chips">
           <span v-for="r in team.open_roles" :key="r" class="chip chip-role">{{ r }}</span>
           <span v-if="!team.open_roles.length" class="chip">Команда зібрана</span>
         </div>

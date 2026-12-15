@@ -47,6 +47,8 @@ const setRole = async (id: string, r: AppRole) => {
     </div>
     <div v-if="p" class="card"><BarChart :data="signups" title="Реєстрації за 30 днів" /></div>
 
+    <ReportsQueue class="mt" />
+
     <div class="card mt">
       <h2>Користувачі й ролі</h2>
       <p class="muted small">Роль «Викладач» дає доступ до кабінету викладача: створення завдань і аналітики своїх команд.</p>

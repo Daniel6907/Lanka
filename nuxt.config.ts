@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const base = process.env.NUXT_APP_BASE_URL || '/'
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-04-03',
   devtools: { enabled: false },
@@ -12,14 +14,21 @@ export default defineNuxtConfig({
     },
   },
   app: {
-    baseURL: process.env.NUXT_APP_BASE_URL || '/',
+    baseURL: base,
     head: {
       title: 'Lanka — знайди команду для проєкту',
       htmlAttrs: { lang: 'uk' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#b3262e' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-title', content: 'Lanka' },
         { name: 'description', content: 'Lanka — платформа пошуку команд для університетських проєктів' },
+      ],
+      link: [
+        { rel: 'manifest', href: `${base}manifest.webmanifest` },
+        { rel: 'icon', type: 'image/png', href: `${base}favicon.png` },
+        { rel: 'apple-touch-icon', href: `${base}icons/apple-touch-icon.png` },
       ],
     },
   },

@@ -92,6 +92,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
 
       <div v-else class="layout">
         <div class="main">
+ <FinishProject v-if="team.status === 'done' || canManage" :team="team" :can-manage="canManage" />
           <TeamOverview :team="team" :can-edit="insider" :can-manage="canManage" :people="room.people.value" @editing="room.setEditing" />
 
           <div v-if="canManage && pendingFor(teamId).length" class="card owner">
@@ -142,7 +143,8 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
         <aside class="card side">
           <h2>Відкриті ролі</h2>
           <p v-if="member" class="ok">Ти в цій команді.</p>
-          <p v-if="team.status === 'closed'" class="muted">Набір закрито.</p>
+          <p v-if="team.status === 'done'" class="muted">Проєкт завершено.</p>
+          <p v-else-if="team.status === 'closed'" class="muted">Набір закрито.</p>
           <p v-else-if="!team.open_roles.length" class="muted">Усі ролі зайняті.</p>
           <template v-if="team.status === 'recruiting'">
             <div v-for="r in team.open_roles" :key="r" class="slot">
@@ -160,6 +162,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
           <div class="side-acts">
             <button v-if="member" class="btn btn-ghost sm" :disabled="busy" @click="leave">Вийти з команди</button>
             <button v-if="canManage" class="btn btn-ghost sm danger" :disabled="busy" @click="deleteTeam">Видалити команду</button>
+            <ReportButton v-if="!canManage && !member" target-type="team" :target-id="team.id" label="Поскаржитись на команду" />
           </div>
         </aside>
       </div>

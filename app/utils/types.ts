@@ -44,8 +44,11 @@ export interface Team {
   open_roles: Role[]
   max_size: number | null
   deadline: string | null
-  status: 'recruiting' | 'closed'
+  status: 'recruiting' | 'closed' | 'done'
   owner_id: string | null
+  completed_at: string | null
+  summary: string
+  result_url: string | null
   updated_at: string
   created_at: string
 }
@@ -107,6 +110,26 @@ export interface Message {
   created_at: string
 }
 
+export type ReportTarget = 'team' | 'profile' | 'message'
+export type ReportReason = 'spam' | 'offensive' | 'fake' | 'other'
+export const REPORT_REASONS: Record<ReportReason, string> = {
+  spam: 'Спам або реклама',
+  offensive: 'Образливий вміст',
+  fake: 'Фейк або чужі дані',
+  other: 'Інше',
+}
+export interface Report {
+  id: number
+  reporter_id: string | null
+  target_type: ReportTarget
+  target_id: string
+  reason: ReportReason
+  details: string
+  status: 'open' | 'resolved' | 'dismissed'
+  resolution: string
+  created_at: string
+}
+
 export const fmtDate = (d?: string | null) =>
   d ? new Date(d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'
 
@@ -130,6 +153,9 @@ export function humanError(e: unknown): string {
     [/not allowed|row-level security|only the captain/i, 'Недостатньо прав для цієї дії.'],
     [/invites_one_pending/i, 'Запрошення цій людині вже надіслано.'],
     [/duplicate key|applications_one_active/i, 'Ти вже подав заявку на цю роль.'],
+    [/blocked in Lanka/i, 'Цей акаунт заблоковано в Lanka. Звернись до адміністратора.'],
+    [/reports_one_open_per_reporter/i, 'Ти вже поскаржився на це. Адміністратор розгляне.'],
+    [/result_url_check|teams_result_url/i, 'Посилання має починатися з http:// або https://'],
     [/already a member/i, 'Ця людина вже в команді.'],
     [/invitee is not in this assignment/i, 'Ця людина не приєдналась до завдання.'],
     [/recruiting is closed/i, 'Набір у команду закрито.'],

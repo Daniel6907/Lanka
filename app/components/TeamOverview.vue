@@ -92,7 +92,7 @@ const toggleStatus = async () => {
       <p class="muted small">📅 Дедлайн: {{ fmtDate(team.deadline) }}</p>
     </template>
 
-    <div v-if="canManage" class="manage">
+    <div v-if="canManage && team.status !== 'done'" class="manage">
       <div class="label">Відкриті ролі (натисни, щоб відкрити або закрити)</div>
       <div class="chips">
         <button v-for="r in ROLES" :key="r" class="chip pick" :class="{ 'chip-on': team.open_roles.includes(r) }" :aria-pressed="team.open_roles.includes(r)" @click="toggleRole(r)">{{ r }}</button>

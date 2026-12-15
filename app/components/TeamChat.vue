@@ -134,6 +134,7 @@ const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.
         <div class="bubble">
           <div class="meta"><b>{{ profileOf(m.author_id)?.name ?? 'Видалений користувач' }}</b> <span class="muted">{{ fmtTime(m.created_at) }}</span>
             <button v-if="m.author_id === meId" class="x" aria-label="Видалити повідомлення" @click="remove(m)">✕</button>
+            <span v-else class="x"><ReportButton target-type="message" :target-id="m.id" compact label="Поскаржитись на повідомлення" /></span>
           </div>
           <p v-if="m.kind === 'text'" class="body">{{ m.body }}</p>
           <div v-else-if="m.kind === 'call'" class="call">📹 {{ m.body }} <button class="linkish" @click="startCall(false)">Приєднатися</button></div>

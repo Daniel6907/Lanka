@@ -23,6 +23,7 @@ const incoming = computed(() => {
           <NuxtLink to="/teams">Команди</NuxtLink>
           <NuxtLink to="/people">Люди</NuxtLink>
           <NuxtLink to="/assignments">Завдання</NuxtLink>
+          <NuxtLink to="/archive">Архів</NuxtLink>
           <NuxtLink v-if="isTeacher" to="/teacher">Викладачу</NuxtLink>
           <NuxtLink v-if="isAdmin" to="/admin">Адмін</NuxtLink>
           <NuxtLink to="/profile" class="me">
