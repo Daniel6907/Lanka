@@ -68,18 +68,18 @@ const unban = (email: string) => { if (confirm(`Розблокувати ${email
     <div v-for="r in list" :key="r.id" class="rep">
       <div class="grow">
         <div class="muted small">{{ fmtDate(r.created_at) }} · від {{ profileOf(r.reporter_id)?.name ?? 'видаленого користувача' }} · <span :class="r.status">{{ statusLabel[r.status] }}</span></div>
-        <b>{{ REPORT_REASONS[r.reason] }}</b><span v-if="r.details"> — {{ r.details }}</span>
+        <b>{{ REPORT_REASONS[r.reason] }}</b><span v-if="r.details"> — <span translate="no">{{ r.details }}</span></span>
         <div class="target">
           <template v-if="r.target_type === 'team'">Команда: <NuxtLink :to="`/teams/${r.target_id}`">{{ getTeam(Number(r.target_id))?.title ?? `#${r.target_id} (видалена)` }}</NuxtLink></template>
           <template v-else-if="r.target_type === 'profile'">Профіль: <NuxtLink :to="`/u/${r.target_id}`">{{ profileOf(r.target_id)?.name ?? 'видалений' }}</NuxtLink></template>
           <template v-else>
             Повідомлення
-            <template v-if="msgs[r.target_id]">від {{ profileOf(msgs[r.target_id]!.author_id)?.name }} у <NuxtLink :to="`/teams/${msgs[r.target_id]!.team_id}?tab=chat`">{{ getTeam(msgs[r.target_id]!.team_id)?.title }}</NuxtLink>:
+            <template v-if="msgs[r.target_id]">від <span translate="no">{{ profileOf(msgs[r.target_id]!.author_id)?.name }}</span> у <NuxtLink :to="`/teams/${msgs[r.target_id]!.team_id}?tab=chat`"><span translate="no">{{ getTeam(msgs[r.target_id]!.team_id)?.title }}</span></NuxtLink>:
               <q>{{ msgs[r.target_id]!.body || msgs[r.target_id]!.file_name || '(вкладення)' }}</q></template>
             <span v-else class="muted">(вже видалене)</span>
           </template>
         </div>
-        <div v-if="r.resolution" class="muted small">Рішення: {{ r.resolution }}</div>
+        <div v-if="r.resolution" class="muted small">Рішення: <span translate="no">{{ r.resolution }}</span></div>
       </div>
       <div v-if="r.status === 'open'" class="acts">
         <button v-if="r.target_type === 'team' && getTeam(Number(r.target_id))" class="btn btn-ghost sm danger" :disabled="busy" @click="deleteTeam(r)">Видалити команду</button>
@@ -93,7 +93,7 @@ const unban = (email: string) => { if (confirm(`Розблокувати ${email
     <details v-if="banned.length" class="banned">
       <summary>Заблоковані ({{ banned.length }})</summary>
       <div v-for="b in banned" :key="b.email" class="row">
-        <span>{{ b.email }} <span class="muted small">· {{ b.reason }} · {{ fmtDate(b.created_at) }}</span></span>
+        <span><span translate="no">{{ b.email }}</span> <span class="muted small">· {{ b.reason }} · {{ fmtDate(b.created_at) }}</span></span>
         <button class="linkish" @click="unban(b.email)">Розблокувати</button>
       </div>
     </details>

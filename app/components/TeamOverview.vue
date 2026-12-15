@@ -87,7 +87,7 @@ const toggleStatus = async () => {
       <p class="muted small">Зміни бачать усі учасники одразу, без перезавантаження.</p>
     </template>
     <template v-else>
-      <p class="pre">{{ team.description }}</p>
+      <p class="pre"><span translate="no">{{ team.description }}</span></p>
       <div class="chips"><span v-for="s in team.stack" :key="s" class="chip">{{ s }}</span></div>
       <p class="muted small">📅 Дедлайн: {{ fmtDate(team.deadline) }}</p>
     </template>

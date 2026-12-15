@@ -27,7 +27,7 @@ const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) 
           <Avatar :name="me.name" :src="me.avatar_url" :size="56" />
           <div>
             <h1>Мій профіль</h1>
-            <div class="muted small">{{ me.email }} · {{ APP_ROLE_LABELS[me.app_role] }}</div>
+            <div class="muted small"><span translate="no">{{ me.email }}</span> · {{ APP_ROLE_LABELS[me.app_role] }}</div>
           </div>
         </div>
         <ProfileForm :profile="me" submit-label="Зберегти" />
@@ -39,7 +39,7 @@ const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) 
           <div v-for="i in myInvites" :key="i.id" class="row">
             <div>
               <NuxtLink :to="`/teams/${i.team_id}`"><b>{{ getTeam(i.team_id)?.title ?? 'Команда' }}</b></NuxtLink>
-              <div class="muted small">Роль: {{ i.role }}<span v-if="i.invited_by"> · від {{ useLanka().profileOf(i.invited_by)?.name }}</span></div>
+              <div class="muted small">Роль: {{ i.role }}<span v-if="i.invited_by"> · від <span translate="no">{{ useLanka().profileOf(i.invited_by)?.name }}</span></span></div>
             </div>
             <div class="acts">
               <button class="btn btn-primary sm" @click="inv.respond(i.id, true)">Прийняти</button>
@@ -68,7 +68,7 @@ const doWithdraw = async (id: number) => { try { await withdraw(id) } catch (e) 
         <div class="card">
           <h2>Мої команди</h2>
           <p v-if="!myTeams.length" class="muted">Ти ще не в команді. <NuxtLink to="/teams">Знайди</NuxtLink> або <NuxtLink to="/teams/new">створи свою</NuxtLink>.</p>
-          <NuxtLink v-for="t in myTeams" :key="t.id" :to="`/teams/${t.id}`" class="row link"><b>{{ t.title }}</b><span class="muted small">→</span></NuxtLink>
+          <NuxtLink v-for="t in myTeams" :key="t.id" :to="`/teams/${t.id}`" class="row link"><b><span translate="no">{{ t.title }}</span></b><span class="muted small">→</span></NuxtLink>
         </div>
 
         <details class="card danger">

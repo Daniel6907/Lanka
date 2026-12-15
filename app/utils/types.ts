@@ -1,3 +1,4 @@
+import { locale } from './i18n'
 export type Role = 'BA' | 'PM' | 'Frontend' | 'Backend' | 'DevOps' | 'QA' | 'Designer'
 export type AppRole = 'student' | 'teacher' | 'admin'
 
@@ -131,10 +132,10 @@ export interface Report {
 }
 
 export const fmtDate = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'
+  d ? new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—'
 
 export const fmtTime = (d: string) =>
-  new Date(d).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+  new Date(d).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 export const fmtSize = (b?: number | null) =>
   !b ? '' : b < 1024 * 1024 ? `${Math.round(b / 1024)} КБ` : `${(b / 1024 / 1024).toFixed(1)} МБ`

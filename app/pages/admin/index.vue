@@ -58,8 +58,8 @@ const setRole = async (id: string, r: AppRole) => {
           <thead><tr><th>Користувач</th><th>Пошта</th><th>Роль у платформі</th></tr></thead>
           <tbody>
             <tr v-for="u in users" :key="u.id">
-              <td><NuxtLink :to="`/u/${u.id}`">{{ u.name }}</NuxtLink></td>
-              <td class="muted">{{ u.email }}</td>
+              <td><NuxtLink :to="`/u/${u.id}`"><span translate="no">{{ u.name }}</span></NuxtLink></td>
+              <td class="muted"><span translate="no">{{ u.email }}</span></td>
               <td>
                 <select :value="u.app_role" :disabled="u.id === auth.me?.id" :aria-label="`Роль для ${u.name}`" @change="setRole(u.id, ($event.target as HTMLSelectElement).value as AppRole)">
                   <option value="student">Студент</option><option value="teacher">Викладач</option><option value="admin">Адмін</option>

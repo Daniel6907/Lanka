@@ -61,7 +61,7 @@ const create = async () => {
         <h2>Мої завдання</h2>
         <p v-if="!list.length" class="muted">Ще немає завдань.</p>
         <NuxtLink v-for="a in list" :key="a.id" :to="`/assignments/${a.id}`" class="row">
-          <div><b>{{ a.title }}</b><div class="muted small">{{ a.group_name || 'без групи' }} · {{ a.team_count }} команд · код <code>{{ a.join_code }}</code></div></div>
+          <div><b><span translate="no">{{ a.title }}</span></b><div class="muted small">{{ a.group_name || 'без групи' }} · {{ a.team_count }} команд · код <code>{{ a.join_code }}</code></div></div>
           <span class="muted">→</span>
         </NuxtLink>
       </div>

@@ -136,13 +136,13 @@ const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.
             <button v-if="m.author_id === meId" class="x" aria-label="Видалити повідомлення" @click="remove(m)">✕</button>
             <span v-else class="x"><ReportButton target-type="message" :target-id="m.id" compact label="Поскаржитись на повідомлення" /></span>
           </div>
-          <p v-if="m.kind === 'text'" class="body">{{ m.body }}</p>
-          <div v-else-if="m.kind === 'call'" class="call">📹 {{ m.body }} <button class="linkish" @click="startCall(false)">Приєднатися</button></div>
+          <p v-if="m.kind === 'text'" class="body"><span translate="no">{{ m.body }}</span></p>
+          <div v-else-if="m.kind === 'call'" class="call">📹 <span translate="no">{{ m.body }}</span> <button class="linkish" @click="startCall(false)">Приєднатися</button></div>
           <template v-else-if="m.file_path && urls[m.file_path]">
             <a v-if="m.kind === 'image'" :href="urls[m.file_path]" target="_blank" rel="noopener"><img :src="urls[m.file_path]" :alt="m.file_name ?? 'фото'" class="media"></a>
             <video v-else-if="m.kind === 'video'" :src="urls[m.file_path]" controls preload="metadata" class="media" />
             <audio v-else-if="m.kind === 'voice'" :src="urls[m.file_path]" controls preload="metadata" />
-            <a v-else :href="urls[m.file_path]" target="_blank" rel="noopener" class="file">📎 {{ m.file_name }} <span class="muted">{{ fmtSize(m.file_size) }}</span></a>
+            <a v-else :href="urls[m.file_path]" target="_blank" rel="noopener" class="file">📎 <span translate="no">{{ m.file_name }}</span> <span class="muted">{{ fmtSize(m.file_size) }}</span></a>
           </template>
           <p v-else class="muted small">Завантаження файлу…</p>
         </div>

@@ -28,7 +28,7 @@ const reopen = async () => {
 <template>
   <div v-if="team.status === 'done'" class="card done">
     <div class="badge-row"><span class="chip donechip">✓ Проєкт завершено</span><span class="muted small">{{ fmtDate(team.completed_at) }}</span></div>
-    <p v-if="team.summary" class="pre">{{ team.summary }}</p>
+    <p v-if="team.summary" class="pre"><span translate="no">{{ team.summary }}</span></p>
     <a v-if="team.result_url" :href="team.result_url" target="_blank" rel="noopener" class="btn btn-ghost sm">Результат →</a>
     <button v-if="canManage" class="linkish" @click="reopen">Повернути в роботу</button>
     <p v-if="error" class="err">{{ error }}</p>

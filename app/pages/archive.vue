@@ -18,8 +18,8 @@ const done = computed(() => {
     <div class="grid-3">
       <NuxtLink v-for="t in done" :key="t.id" :to="`/teams/${t.id}`" class="card item">
         <div class="muted small">{{ t.discipline || 'Власний проєкт' }} · {{ fmtDate(t.completed_at) }}</div>
-        <h3>{{ t.title }}</h3>
-        <p v-if="t.summary" class="sum muted">{{ t.summary }}</p>
+        <h3><span translate="no">{{ t.title }}</span></h3>
+        <p v-if="t.summary" class="sum muted"><span translate="no">{{ t.summary }}</span></p>
         <div class="chips"><span v-for="s in t.stack" :key="s" class="chip">{{ s }}</span></div>
         <div class="ppl">
           <Avatar v-for="m in membersOf(t.id)" :key="m.profile_id" :name="profileOf(m.profile_id)?.name" :src="profileOf(m.profile_id)?.avatar_url" :size="26" />

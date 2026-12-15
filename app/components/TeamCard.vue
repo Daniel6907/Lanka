@@ -8,8 +8,8 @@ const count = computed(() => membersOf(props.team.id).length)
 <template>
   <NuxtLink :to="`/teams/${team.id}`" class="card team">
     <div class="muted small">{{ team.discipline || 'Власний проєкт' }}<span v-if="team.assignment_id"> · завдання викладача</span></div>
-    <h3>{{ team.title }}</h3>
-    <p v-if="team.description" class="desc muted">{{ team.description }}</p>
+    <h3><span translate="no">{{ team.title }}</span></h3>
+    <p v-if="team.description" class="desc muted"><span translate="no">{{ team.description }}</span></p>
     <div class="chips"><span v-for="s in team.stack" :key="s" class="chip">{{ s }}</span></div>
     <div class="foot">
       <div>

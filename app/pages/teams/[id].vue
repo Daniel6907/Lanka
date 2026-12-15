@@ -72,7 +72,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
 
     <template v-else>
       <div class="titlebar">
-        <h1 class="ttl">{{ team.title }}</h1>
+        <h1 class="ttl"><span translate="no">{{ team.title }}</span></h1>
         <div v-if="others.length" class="presence" :title="others.map(p => p.name).join(', ')">
           <Avatar v-for="p in others.slice(0, 5)" :key="p.id" :name="p.name" :src="p.avatar" :size="28" />
           <span class="muted small">{{ others.length === 1 ? `${others[0]?.name} тут` : `ще ${others.length} тут` }}</span>
@@ -99,7 +99,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
             <h2>Вхідні заявки ({{ pendingFor(teamId).length }})</h2>
             <div v-for="a in pendingFor(teamId)" :key="a.id" class="app">
               <div>
-                <NuxtLink :to="`/u/${a.profile_id}`"><b>{{ profileOf(a.profile_id)?.name }}</b></NuxtLink> → <span class="chip chip-role">{{ a.role }}</span>
+                <NuxtLink :to="`/u/${a.profile_id}`"><b><span translate="no">{{ profileOf(a.profile_id)?.name }}</span></b></NuxtLink> → <span class="chip chip-role">{{ a.role }}</span>
                 <div class="muted small">{{ ROLE_LABELS[profileOf(a.profile_id)?.team_role ?? 'QA'] }}<span v-if="profileOf(a.profile_id)?.course"> · {{ profileOf(a.profile_id)?.course }} курс</span></div>
                 <p v-if="a.message" class="msg">«{{ a.message }}»</p>
               </div>
@@ -113,7 +113,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
           <div v-if="canManage && sentInvites.length" class="card">
             <h2>Надіслані запрошення ({{ sentInvites.length }})</h2>
             <div v-for="i in sentInvites" :key="i.id" class="app">
-              <div><NuxtLink :to="`/u/${i.profile_id}`"><b>{{ profileOf(i.profile_id)?.name }}</b></NuxtLink> → <span class="chip chip-role">{{ i.role }}</span></div>
+              <div><NuxtLink :to="`/u/${i.profile_id}`"><b><span translate="no">{{ profileOf(i.profile_id)?.name }}</span></b></NuxtLink> → <span class="chip chip-role">{{ i.role }}</span></div>
               <button class="linkish" @click="inv.cancel(i.id)">Скасувати</button>
             </div>
           </div>
@@ -124,7 +124,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
               <li v-for="m in members" :key="m.profile_id">
                 <Avatar :name="profileOf(m.profile_id)?.name" :src="profileOf(m.profile_id)?.avatar_url" />
                 <div class="grow">
-                  <NuxtLink :to="`/u/${m.profile_id}`"><b>{{ profileOf(m.profile_id)?.name }}</b></NuxtLink>
+                  <NuxtLink :to="`/u/${m.profile_id}`"><b><span translate="no">{{ profileOf(m.profile_id)?.name }}</span></b></NuxtLink>
                   <span v-if="m.profile_id === team.owner_id" class="chip cap">капітан</span>
                   <span v-if="m.profile_id === me?.id" class="chip you">це ти</span>
                   <div class="muted small">{{ ROLE_LABELS[m.role] }}<span v-if="profileOf(m.profile_id)?.telegram"> · <a :href="`https://t.me/${profileOf(m.profile_id)?.telegram}`" target="_blank" rel="noopener">Telegram</a></span></div>
@@ -170,7 +170,7 @@ const others = computed(() => room.people.value.filter(p => p.id !== me.value?.i
       <div v-if="applyingFor" class="overlay" @click.self="applyingFor = null">
         <form class="card modal" @submit.prevent="submitApply">
           <h2>Заявка: {{ applyingFor }}</h2>
-          <p class="muted small">{{ team.title }}</p>
+          <p class="muted small"><span translate="no">{{ team.title }}</span></p>
           <div class="field">
             <label for="msg">Чому ти підходиш на цю роль?</label>
             <textarea id="msg" v-model="message" rows="4" maxlength="500" placeholder="Досвід, стек, скільки часу готовий приділяти…" />

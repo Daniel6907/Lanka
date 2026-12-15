@@ -63,7 +63,7 @@ const step = (t: Task, d: number) => move(t, order[order.indexOf(t.status) + d] 
       <section v-for="c in COLS" :key="c.key" class="col" @dragover.prevent @drop="drop(c.key)">
         <h3>{{ c.label }} <span class="muted">{{ col(c.key).length }}</span></h3>
         <article v-for="t in col(c.key)" :key="t.id" class="task" draggable="true" @dragstart="dragId = t.id">
-          <div class="t-title" :class="{ done: t.status === 'done' }">{{ t.title }}</div>
+          <div class="t-title" :class="{ done: t.status === 'done' }"><span translate="no">{{ t.title }}</span></div>
           <select :value="t.assignee_id ?? ''" class="assignee" aria-label="Виконавець" @change="assign(t, ($event.target as HTMLSelectElement).value)">
             <option value="">— без виконавця —</option>
             <option v-for="m in members" :key="m.profile_id" :value="m.profile_id">{{ profileOf(m.profile_id)?.name }}</option>

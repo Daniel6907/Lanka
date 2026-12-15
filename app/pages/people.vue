@@ -31,7 +31,7 @@ const list = computed(() => {
       <NuxtLink v-for="p in list" :key="p.id" :to="`/u/${p.id}`" class="card person">
         <Avatar :name="p.name" :src="p.avatar_url" :size="44" />
         <div>
-          <b>{{ p.name }}</b>
+          <b><span translate="no">{{ p.name }}</span></b>
           <div class="muted small">{{ ROLE_LABELS[p.team_role] }}<span v-if="p.course"> · {{ p.course }} курс</span></div>
           <div class="chips mt"><span v-for="s in p.skills.slice(0, 4)" :key="s" class="chip">{{ s }}</span></div>
         </div>

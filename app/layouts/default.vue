@@ -12,6 +12,10 @@ const incoming = computed(() => {
   const mine = new Set(state.value.teams.filter(t => t.owner_id === id).map(t => t.id))
   return state.value.applications.filter(a => mine.has(a.team_id) && a.status === 'pending').length
 })
+import { getLang, setLang } from '~/utils/i18n'
+const lang = ref<'uk' | 'en'>('uk')
+onMounted(() => { lang.value = getLang() })
+function switchLang() { setLang(lang.value === 'en' ? 'uk' : 'en'); location.reload() }
 </script>
 
 <template>
@@ -28,16 +32,17 @@ const incoming = computed(() => {
           <NuxtLink v-if="isAdmin" to="/admin">Адмін</NuxtLink>
           <NuxtLink to="/profile" class="me">
             <img v-if="me.avatar_url" :src="me.avatar_url" alt="" class="ava" referrerpolicy="no-referrer">
-            {{ me.name }}
+            <span translate="no">{{ me.name }}</span>
             <span v-if="incoming" class="badge" title="Нові заявки до твоїх команд">{{ incoming }}</span>
           </NuxtLink>
           <button class="linkish" @click="signOut">Вийти</button>
         </nav>
         <NuxtLink v-else-if="!me" to="/login" class="btn btn-primary sm">Увійти</NuxtLink>
         <NuxtLink v-else to="/onboarding" class="btn btn-primary sm">Завершити профіль</NuxtLink>
-        <div v-if="me && me.onboarded" class="right">
-          <NotificationBell />
-          <button class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
+        <div class="right">
+          <button class="lang" :title="lang === 'en' ? 'Українська' : 'English'" translate="no" @click="switchLang">{{ lang === 'en' ? 'UA' : 'EN' }}</button>
+          <NotificationBell v-if="me && me.onboarded" />
+          <button v-if="me && me.onboarded" class="burger" aria-label="Меню" @click="menu = !menu">☰</button>
         </div>
       </div>
     </header>
@@ -64,6 +69,7 @@ main { flex: 1; }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; text-decoration: none; }
 .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 16px; }
+.lang { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 12px; cursor: pointer; color: var(--muted); }
 .nav { display: flex; gap: 18px; align-items: center; }
 .nav a { text-decoration: none; color: var(--muted); font-weight: 600; }
 .nav a.router-link-active { color: var(--red); }

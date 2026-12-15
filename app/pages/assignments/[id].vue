@@ -80,9 +80,9 @@ const removeAssignment = async () => {
     <div v-else-if="!a" class="card"><h2>Завдання не знайдено</h2><p class="muted">Приєднайся до нього за кодом від викладача на сторінці <NuxtLink to="/assignments">Завдання</NuxtLink>.</p></div>
 
     <template v-else>
-      <div class="muted small">{{ a.discipline }}<span v-if="a.group_name"> · {{ a.group_name }}</span> · дедлайн {{ fmtDate(a.deadline) }}</div>
-      <h1>{{ a.title }}</h1>
-      <p v-if="a.description" class="pre">{{ a.description }}</p>
+      <div class="muted small"><span translate="no">{{ a.discipline }}</span><span v-if="a.group_name"> · <span translate="no">{{ a.group_name }}</span></span> · дедлайн {{ fmtDate(a.deadline) }}</div>
+      <h1><span translate="no">{{ a.title }}</span></h1>
+      <p v-if="a.description" class="pre"><span translate="no">{{ a.description }}</span></p>
       <p v-if="error" class="card err" role="alert">{{ error }}</p>
 
       <!-- Teacher dashboard -->
@@ -107,7 +107,7 @@ const removeAssignment = async () => {
               <thead><tr><th>Команда</th><th>Склад</th><th>Вільні ролі</th><th>Задачі</th><th class="num">Повідомлень</th><th>Активність</th></tr></thead>
               <tbody>
                 <tr v-for="t in teams" :key="t.id">
-                  <td><NuxtLink :to="`/teams/${t.id}`"><b>{{ t.title }}</b></NuxtLink></td>
+                  <td><NuxtLink :to="`/teams/${t.id}`"><b><span translate="no">{{ t.title }}</span></b></NuxtLink></td>
                   <td>
                     <div class="ppl">
                       <NuxtLink v-for="m in membersOf(t.id)" :key="m.profile_id" :to="`/u/${m.profile_id}`" :title="`${profileOf(m.profile_id)?.name} · ${m.role}`"><Avatar :name="profileOf(m.profile_id)?.name" :src="profileOf(m.profile_id)?.avatar_url" :size="26" /></NuxtLink>
@@ -134,7 +134,7 @@ const removeAssignment = async () => {
             <p v-if="!free.length" class="muted">Усі, хто приєднався, уже в командах.</p>
             <NuxtLink v-for="s in free" :key="s" :to="`/u/${s}`" class="person">
               <Avatar :name="profileOf(s)?.name" :src="profileOf(s)?.avatar_url" :size="28" />
-              <span>{{ profileOf(s)?.name }}</span><span class="muted small">{{ profileOf(s)?.team_role }}</span>
+              <span><span translate="no">{{ profileOf(s)?.name }}</span></span><span class="muted small">{{ profileOf(s)?.team_role }}</span>
             </NuxtLink>
           </div>
         </div>
@@ -143,11 +143,11 @@ const removeAssignment = async () => {
 
       <!-- Student view -->
       <template v-else>
-        <div v-if="myTeam" class="card ok">Ти в команді <NuxtLink :to="`/teams/${myTeam.id}`"><b>{{ myTeam.title }}</b></NuxtLink>.</div>
+        <div v-if="myTeam" class="card ok">Ти в команді <NuxtLink :to="`/teams/${myTeam.id}`"><b><span translate="no">{{ myTeam.title }}</span></b></NuxtLink>.</div>
         <p v-else class="muted">Обери команду і вільну роль. Першим, хто займе роль, стає капітаном команди.</p>
         <div class="grid-3 mt">
           <div v-for="t in teams" :key="t.id" class="card">
-            <NuxtLink :to="`/teams/${t.id}`"><h3>{{ t.title }}</h3></NuxtLink>
+            <NuxtLink :to="`/teams/${t.id}`"><h3><span translate="no">{{ t.title }}</span></h3></NuxtLink>
             <div class="ppl">
               <Avatar v-for="m in membersOf(t.id)" :key="m.profile_id" :name="profileOf(m.profile_id)?.name" :src="profileOf(m.profile_id)?.avatar_url" :size="26" />
               <span class="muted small">{{ membersOf(t.id).length }}/{{ t.max_size }}</span>

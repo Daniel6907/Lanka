@@ -51,8 +51,8 @@ const clearAll = async () => { await sb.from('notifications').delete().eq('profi
       <div class="ph"><b>Сповіщення</b><button v-if="items.length" class="linkish" @click="clearAll">Очистити</button></div>
       <p v-if="!items.length" class="muted empty">Поки тихо.</p>
       <button v-for="n in items" :key="n.id" class="item" :class="{ new: !n.read_at }" @click="go(n)">
-        <span class="t">{{ n.title }}</span>
-        <span v-if="n.body" class="b muted">{{ n.body }}</span>
+        <span class="t"><span translate="no">{{ n.title }}</span></span>
+        <span v-if="n.body" class="b muted"><span translate="no">{{ n.body }}</span></span>
         <span class="d muted">{{ ago(n.created_at) }}</span>
       </button>
     </div>

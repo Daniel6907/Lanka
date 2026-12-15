@@ -36,8 +36,8 @@ onMounted(async () => { await load(); if (code.value) await join() })
     </form>
     <div class="grid-3 mt">
       <NuxtLink v-for="a in list" :key="a.id" :to="`/assignments/${a.id}`" class="card item">
-        <div class="muted small">{{ a.discipline }} · {{ a.group_name }}</div>
-        <h3>{{ a.title }}</h3>
+        <div class="muted small"><span translate="no">{{ a.discipline }}</span> · <span translate="no">{{ a.group_name }}</span></div>
+        <h3><span translate="no">{{ a.title }}</span></h3>
         <div class="muted small">{{ a.team_count }} команд по {{ a.team_size }} · дедлайн {{ fmtDate(a.deadline) }}</div>
       </NuxtLink>
     </div>
