@@ -110,9 +110,43 @@ select pg_temp.expect_error($$select platform_analytics()$$, 'admin only');
 select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
 select pg_temp.expect_error($$select assignment_analytics($$ || :asg || $$)$$, 'not allowed');
 
+-- finished projects
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+update teams set status = 'done', summary = 'MVP готовий', result_url = 'https://github.com/x/y' where id = 1;
+select pg_temp.expect((select completed_at is not null and open_roles = '{}' from teams where id = 1), 'done sets completed_at and closes roles');
+select pg_temp.expect_error($$update teams set result_url = 'javascript:alert(1)' where id = 1$$, 'check constraint');
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+select pg_temp.expect_error($$select invite_member(1, '44444444-4444-4444-4444-444444444444', 'QA')$$, 'not allowed');
+
+-- reports and moderation
+insert into reports (target_type, target_id, reason, details) values ('profile', '22222222-2222-2222-2222-222222222222', 'spam', 'реклама');
+select pg_temp.expect_error($$insert into reports (target_type, target_id, reason) values ('profile', '22222222-2222-2222-2222-222222222222', 'spam')$$, 'duplicate key');
+select pg_temp.expect_error($$insert into reports (reporter_id, target_type, target_id, reason) values ('22222222-2222-2222-2222-222222222222', 'team', '1', 'spam')$$, 'row-level security');
+select pg_temp.expect_error($$select resolve_report(1, 'resolved', '')$$, 'admin only');
+select pg_temp.expect_error($$select ban_user('22222222-2222-2222-2222-222222222222', 'x')$$, 'admin only');
+select pg_temp.as_user('33333333-3333-3333-3333-333333333333');
+select pg_temp.expect((select count(*) from reports) = 0, 'reports are private to reporter and admins');
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+select pg_temp.expect((select count(*) from notifications where kind = 'report_new') = 1, 'admin notified about report');
+select pg_temp.expect((select count(*) from messages where team_id = :at1) = 1, 'admin can read reported chat');
+select pg_temp.expect_error($$select ban_user(auth.uid(), 'x')$$, 'cannot ban yourself');
+select ban_user('22222222-2222-2222-2222-222222222222', 'spam');
+select pg_temp.expect((select status from reports limit 1) = 'resolved', 'ban resolves the profile report');
+reset role;
+select pg_temp.expect((select count(*) from profiles where email = 'olena@ukd.edu.ua') = 0, 'banned user deleted');
+select pg_temp.expect_error($$insert into auth.users (email) values ('olena@ukd.edu.ua')$$, 'blocked');
+set role authenticated;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+select unban_email('olena@ukd.edu.ua');
+reset role;
+insert into auth.users (email) values ('olena@ukd.edu.ua');
+select pg_temp.expect((select count(*) from profiles where email = 'olena@ukd.edu.ua') = 1, 'unbanned user can sign up again');
+set role authenticated;
+
 -- account deletion cascades
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
 select delete_my_account();
 reset role;
-select pg_temp.expect((select count(*) from profiles where email = 'olena@ukd.edu.ua') = 0, 'account deleted with profile');
+select pg_temp.expect((select count(*) from profiles where email = 'petro@ukd.edu.ua') = 0, 'account deleted with profile');
 
 select 'ALL ACCESS TESTS PASSED' as result;
